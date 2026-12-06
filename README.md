@@ -26,7 +26,7 @@ pnpm run sync:repos
 ```
 
 中文数据同步命令为 mono 根目录的 `pnpm run zh:data:sync`，任务位于 mono 根目录的 `scripts/zh-data/sync_source_documents.ts`。
-默认读取 `repos/v1.17`（相对 mono 根目录），也可通过 `SOURCE_REPO_BRANCH` 覆盖来源分支。
+默认读取 mono 根目录下登记的最新版本的 `repos/vX.Y`（按 `.hagicode/monospecs.yaml` 判定，当前为 `repos/v1.19`），也可用 `--version` 指定版本，并通过 `SOURCE_REPO_BRANCH` 覆盖来源分支。
 本仓库不再保留 `zh:data:*` 与克隆脚本。
 
 ## Contributors ✨
