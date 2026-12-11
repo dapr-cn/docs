@@ -1,0 +1,48 @@
+# Keeps GitHub's `main` following this repository's `main` on the NAS, and nothing else.
+# Fast-forward only, never --force or --mirror: GitHub-only branches (gh-pages), tags and
+# releases are left alone, and a diverged GitHub main fails the run instead of being overwritten.
+# Needs the secret GH_SYNC_TOKEN (user or organization level) and a runner with label ubuntu-latest.
+# GitHub's repository name is assumed to be the same as here (owner/name).
+name: sync-main
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: sync-main
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Push main to GitHub
+        env:
+          GH_SYNC_TOKEN: ${{ secrets.GH_SYNC_TOKEN }}
+          NAS_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          nas="${GITEA_INSTANCE_URL:-http://192.168.50.148:30500}"
+          nas_url="http://x-access-token:${NAS_TOKEN}@${nas#http://}/${REPO}.git"
+          gh_url="https://x-access-token:${GH_SYNC_TOKEN}@github.com/${REPO}.git"
+          work=$(mktemp -d); cd "$work"; git init -q --bare
+          for i in 1 2 3 4; do
+            nas_sha=$(git ls-remote "$nas_url" refs/heads/main | cut -f1) || nas_sha=
+            gh_sha=$(git ls-remote "$gh_url" refs/heads/main | cut -f1) || gh_sha=
+            if [ -n "$nas_sha" ] && [ "$nas_sha" = "$gh_sha" ]; then
+              echo "up to date: ${nas_sha}"; exit 0
+            fi
+            if [ -n "$nas_sha" ] \
+              && git fetch -q "$nas_url" "+refs/heads/main:refs/heads/main" \
+              && git push -q "$gh_url" "refs/heads/main:refs/heads/main"; then
+              echo "main synced to $(git rev-parse --short main)"; exit 0
+            fi
+            echo "attempt $i failed, retrying"; sleep $((i * 15))
+          done
+          echo "sync failed: GitHub main may have diverged or GitHub is unreachable" >&2
+          exit 1
