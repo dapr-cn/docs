@@ -15,7 +15,7 @@
 | --- | --- |
 | `src/content/` | 旧版英文内容快照 |
 | `src/translated_content/zh_CN/` | 旧版中文译文 |
-| `src/scripts/` | 旧版脚本与 IDE 配置（`update_config_zh.sh`、`zh-build.yml`） |
+| `src/scripts/` | 旧版脚本与工作流模板：`update_config_zh.sh` 用 sed 改写 `config.toml`，`zh-build.yml` 是 GitHub Pages 模板（含 `%%tag%%` 占位符） |
 | `tools/crowdin/` | Crowdin 相关 Pipfile |
 | `tools/youtube/` | 视频下载辅助（`download.ps1`、`config.json`） |
 | `.github/workflows/` | GitHub 实际运行的工作流，目前只有 `issues-assign-bot.yml` |
