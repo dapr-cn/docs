@@ -20,6 +20,7 @@
 | `tools/youtube/` | 视频下载辅助（`download.ps1`、`config.json`） |
 | `.github/workflows/` | GitHub 实际运行的工作流，目前只有 `issues-assign-bot.yml` |
 | `.github/*.yml`（根目录） | `crowdin-download.yml`、`crowdin-update-source.yml`、`pull_request_to_docs_zh.yml`、`repo-sync.yml`，不在 `workflows/` 下，GitHub 不会运行它们 |
+| `.gitea/workflows/` | `sync-main.yml`：把本地中转库的 `main` 快进同步到 GitHub |
 | `.all-contributorsrc` | all-contributors 配置 |
 
 ## 与 mono 根目录的关系
